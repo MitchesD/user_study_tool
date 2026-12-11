@@ -453,18 +453,35 @@ void MainWindow::evaluateResults()
         QMessageBox::warning(this, tr("Evaluate results"), error);
         return;
     }
-    QString text = tr("Evaluated %1 answers from %2 participant(s) over %3 trial(s).\n\n"
-                      "Chosen on screen: left %4, right %5, no preference %6.\n\n"
-                      "Saved to\n%7")
+    QString text = tr("Evaluated %1 answers from %2 participant(s) over %3 trial(s).\n"
+                      "Chose ours %4, other %5, no preference %6.\n\n")
                        .arg(summary.answers)
                        .arg(summary.participants)
                        .arg(summary.trials)
-                       .arg(summary.choseLeft)
-                       .arg(summary.choseRight)
-                       .arg(summary.choseNeutral)
-                       .arg(summary.outputPath);
+                       .arg(summary.choseOurs)
+                       .arg(summary.choseOther)
+                       .arg(summary.choseNeutral);
+
+    // Headline: is the new method preferred overall? (+1 = always ours, -1 = always other)
+    text += tr("Mean participant score: %1").arg(summary.meanParticipantScore, 0, 'f', 3, QLatin1Char(' '));
+    if (summary.hasInterval)
+        text += tr("  (95% CI %1 to %2)").arg(summary.ciLow, 0, 'f', 3).arg(summary.ciHigh, 0, 'f', 3);
+    if (summary.hasWilcoxon)
+        text += tr("\nWilcoxon signed-rank test: p = %1").arg(summary.wilcoxonP, 0, 'f', 4);
+    text += tr("\n\nChosen on screen: left %1, right %2 (position bias p = %3).")
+                .arg(summary.choseLeft)
+                .arg(summary.choseRight)
+                .arg(summary.positionBiasP, 0, 'f', 4);
+
+    if (summary.unscorableAnswers > 0) {
+        text += tr("\n\n%1 answer(s) were left out: these trials do not have exactly one image with "
+                   "\"%2\" in its file name:\n%3")
+                    .arg(summary.unscorableAnswers)
+                    .arg(Evaluation::oursMarker(), summary.unscorableTrials.join(QLatin1String(", ")));
+    }
     if (!summary.filesSkipped.isEmpty())
         text += tr("\n\nIgnored files in the results folder:\n") + summary.filesSkipped.join(QLatin1Char('\n'));
+    text += tr("\n\nSaved to\n") + summary.outputPaths.join(QLatin1Char('\n'));
     QMessageBox::information(this, tr("Evaluate results"), text);
 }
 

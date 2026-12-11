@@ -4,33 +4,55 @@
 #include <QString>
 #include <QStringList>
 
-// Aggregates all per-participant results of a dataset into per-trial statistics.
+// Aggregates all per-participant results of a dataset into statistics.
 //
-// Left/right placement is randomised for every participant, so answers are
-// scored by image, not by screen side: within a trial the image whose file
-// name sorts first is "A" and scores -1, the other is "B" and scores +1,
-// "no preference" scores 0.
+// Every trial compares the new method against an old one. The new method's
+// image is the one whose file name contains "ours" (case-insensitive).
+// Answers are scored by image, not by screen side (which is randomised):
+//   chose "ours" = +1, no preference = 0, chose the other image = -1.
+// A positive mean therefore means the new method was preferred.
 namespace Evaluation {
 
 struct Summary {
-    QString outputPath;
+    QStringList outputPaths;
     int filesRead = 0;
     QStringList filesSkipped; // files in the results folder that are not results files
     int participants = 0;
     int trials = 0;
     int answers = 0;
-    // Screen-side totals over all answers, useful to spot a position bias.
+    // Answers left out because the trial did not have exactly one "ours" image.
+    int unscorableAnswers = 0;
+    QStringList unscorableTrials;
+
+    int choseOurs = 0;
+    int choseOther = 0;
+    int choseNeutral = 0;
+
+    // Overall preference, with each participant's mean score as one observation.
+    double meanParticipantScore = 0.0;
+    bool hasInterval = false; // needs at least two participants
+    double ciLow = 0.0;       // 95% bootstrap interval of the mean
+    double ciHigh = 0.0;
+    bool hasWilcoxon = false; // needs at least one participant with a non-zero mean
+    double wilcoxonP = 1.0;
+
+    // Screen-side totals over all answers, to spot a position bias.
     int choseLeft = 0;
     int choseRight = 0;
-    int choseNeutral = 0;
+    double positionBiasP = 1.0;
 };
 
-// File written into the dataset root. It lives outside the results folder, so
-// it is never read back as input.
-inline QString outputFileName() { return QStringLiteral("evaluation.csv"); }
+// Marker that identifies the new method's image within a trial.
+inline QString oursMarker() { return QStringLiteral("ours"); }
 
-// Reads <datasetRoot>/results/*.csv and writes <datasetRoot>/evaluation.csv,
-// replacing a previous evaluation. Returns false and sets *error on failure.
+// Files written into the dataset root. They live outside the results folder,
+// so they are never read back as input.
+inline QString trialsFileName() { return QStringLiteral("evaluation.csv"); }
+inline QString participantsFileName() { return QStringLiteral("evaluation_participants.csv"); }
+inline QString summaryFileName() { return QStringLiteral("evaluation_summary.csv"); }
+
+// Reads <datasetRoot>/results/*.csv and writes the three evaluation files,
+// replacing previous ones. Returns false and sets *error on failure.
 bool run(const QString &datasetRoot, Summary *summary, QString *error);
 
 }
