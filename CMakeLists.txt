@@ -9,6 +9,10 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
 qt_add_executable(user_study_tool
     src/main.cpp
+    src/Theme.cpp
+    src/Theme.h
+    src/ToggleSwitch.cpp
+    src/ToggleSwitch.h
     src/Dataset.cpp
     src/Dataset.h
     src/Evaluation.cpp

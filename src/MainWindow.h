@@ -15,6 +15,7 @@ class QLabel;
 class QMenu;
 class QPushButton;
 class QStackedWidget;
+class ToggleSwitch;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -49,6 +50,7 @@ private:
     void finishEarly();
     void evaluateResults();
     void togglePreviewFullScreen();
+    void setDarkMode(bool dark);
     bool recordChoice();
 
     void showTrial();
@@ -70,6 +72,7 @@ private:
     QPushButton *m_participantButton;
     QPushButton *m_evaluateButton;
     QPushButton *m_fullScreenButton;
+    ToggleSwitch *m_themeSwitch;
     QPushButton *m_nextButton;
     QPushButton *m_finishButton;
     QPushButton *m_neutralButton;

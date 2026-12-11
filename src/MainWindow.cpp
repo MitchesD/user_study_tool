@@ -5,6 +5,8 @@
 #include <src/ParticipantDialog.h>
 #include <src/PreviewWindow.h>
 #include <src/ResultsFormat.h>
+#include <src/Theme.h>
+#include <src/ToggleSwitch.h>
 
 #include <QCloseEvent>
 #include <QDateTime>
@@ -53,6 +55,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     m_evaluateButton->setObjectName(QStringLiteral("evaluateButton"));
     m_fullScreenButton = new QPushButton(tr("Fullscreen preview"), this);
     m_fullScreenButton->setObjectName(QStringLiteral("fullScreenButton"));
+    m_themeSwitch = new ToggleSwitch(tr("Dark mode"), this);
+    m_themeSwitch->setObjectName(QStringLiteral("themeSwitch"));
+    m_themeSwitch->setFocusPolicy(Qt::NoFocus);
     m_nextButton = new QPushButton(tr("Next"), this);
     m_nextButton->setObjectName(QStringLiteral("nextButton"));
     m_finishButton = new QPushButton(tr("Finish now"), this);
@@ -110,6 +115,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     topRow->addWidget(m_participantButton);
     topRow->addWidget(m_evaluateButton);
     topRow->addWidget(m_fullScreenButton);
+    topRow->addSpacing(8);
+    topRow->addWidget(m_themeSwitch);
     topRow->addStretch(1);
     topRow->addWidget(m_status);
 
@@ -135,6 +142,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     connect(m_finishButton, &QPushButton::clicked, this, &MainWindow::finishEarly);
     connect(m_evaluateButton, &QPushButton::clicked, this, &MainWindow::evaluateResults);
     connect(m_fullScreenButton, &QPushButton::clicked, this, &MainWindow::togglePreviewFullScreen);
+    connect(m_themeSwitch, &ToggleSwitch::toggled, this, &MainWindow::setDarkMode);
     connect(m_preview, &PreviewWindow::fullScreenChanged, this, [this](bool fullScreen) {
         m_fullScreenButton->setText(fullScreen ? tr("Exit fullscreen") : tr("Fullscreen preview"));
     });
@@ -158,6 +166,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     addShortcut(Qt::Key_Space, [this] { nextTrial(); });
     addShortcut(Qt::Key_F11, [this] { togglePreviewFullScreen(); });
 
+    setDarkMode(Theme::savedIsDark());
     rebuildRecentMenu();
     showMessage(tr("Open a dataset to begin."));
 }
@@ -488,6 +497,14 @@ void MainWindow::togglePreviewFullScreen()
     }
     m_preview->show();
     m_preview->enterFullScreen(target);
+}
+
+void MainWindow::setDarkMode(bool dark)
+{
+    Theme::setDark(dark);
+    // Keep the switch in step when called directly (at startup).
+    const QSignalBlocker blocker(m_themeSwitch);
+    m_themeSwitch->setChecked(dark);
 }
 
 void MainWindow::showFinished()
